@@ -1,0 +1,6 @@
+{
+  "name": "ARIAN TERMINAL",
+  "description": "Local-first Linux terminal workstation, multi-session workspace manager, Android Termux fork studio, and autonomous AI software engineer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
