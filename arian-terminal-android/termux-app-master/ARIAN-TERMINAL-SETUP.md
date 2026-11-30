@@ -4,7 +4,7 @@ This repository is an ARIAN-branded fork of Termux. It preserves the upstream GP
 
 ## Build (Automatic GitHub Actions APK)
 
-Extract the downloaded source `.zip` directly into your GitHub repository root (so `.github/workflows/arian-terminal-release.yml` is at the top level) and push to GitHub, or click **Actions → ARIAN TERMINAL - Auto APK Build → Run workflow**.
+Extract the downloaded source `.zip` directly into your GitHub repository root (so `.github/workflows/apk.yml` is at the top level) and push to GitHub, or push this entire project directly (root `.github/workflows/apk.yml` is already included), or click **Actions → Build ARIAN TERMINAL APK → Run workflow**.
 
 - **Zero-config auto build**: Even without configuring any GitHub secrets, the workflow automatically compiles a clean, installable universal APK (`ARIAN-TERMINAL-v1.0.0-universal.apk`) using the included fallback key and uploads it under **Artifacts → ARIAN-TERMINAL-APK**.
 - **Permanent release signing (optional, recommended for app updates)**: Add the 4 secrets below under **Settings → Secrets and variables → Actions → Repository secrets** so every build is signed with your persistent key. Push a `v*` tag to publish a GitHub Release as well.

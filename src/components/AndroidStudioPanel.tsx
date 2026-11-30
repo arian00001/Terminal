@@ -175,10 +175,10 @@ export const AndroidStudioPanel: React.FC<Props> = ({ onToast }) => {
 
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
           <button
-            onClick={() => openFile('.github/workflows/arian-terminal-release.yml')}
+            onClick={() => openFile('.github/workflows/apk.yml')}
             className="arian-btn px-3 min-h-[38px]"
           >
-            CI Workflow
+            apk.yml
           </button>
           <button
             onClick={() => openFile('app/src/main/java/com/termux/app/TermuxActivity.java')}

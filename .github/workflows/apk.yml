@@ -1,4 +1,4 @@
-name: ARIAN TERMINAL - Auto APK Build
+name: Build ARIAN TERMINAL APK
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build Signed Universal APK
+    name: Build Universal APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,10 +25,12 @@ jobs:
         run: |
           if [ -f "settings.gradle" ] && [ -f "gradlew" ]; then
             echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "arian-terminal-android/termux-app-master/settings.gradle" ] && [ -f "arian-terminal-android/termux-app-master/gradlew" ]; then
+            echo "dir=arian-terminal-android/termux-app-master" >> "$GITHUB_OUTPUT"
           elif [ -f "termux-app-master/settings.gradle" ] && [ -f "termux-app-master/gradlew" ]; then
             echo "dir=termux-app-master" >> "$GITHUB_OUTPUT"
           else
-            FOUND_DIR=$(find . -maxdepth 3 -name "settings.gradle" -printf "%h\n" | head -n 1)
+            FOUND_DIR=$(find . -maxdepth 4 -name "settings.gradle" -printf "%h\n" | head -n 1)
             if [ -z "$FOUND_DIR" ]; then
               echo "Could not locate settings.gradle in repository" >&2
               exit 1
@@ -48,6 +50,10 @@ jobs:
 
       - name: Accept licenses and install Android SDK + NDK
         run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if ! command -v sdkmanager >/dev/null 2>&1 && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            export PATH="$SDK_ROOT/cmdline-tools/latest/bin:$PATH"
+          fi
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865"
 
@@ -74,10 +80,10 @@ jobs:
             echo "KEY_ALIAS=alias" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=xrj45yWGLbsO7W0v" >> "$GITHUB_ENV"
             echo "SIGNING_MODE=auto-testkey" >> "$GITHUB_ENV"
-            echo "Repository signing secrets not set yet; falling back to app/testkey_untrusted.jks so the APK builds automatically."
+            echo "Repository signing secrets not set yet; falling back to app/testkey_untrusted.jks so APK builds automatically."
           fi
 
-      - name: Download bootstraps and build universal release APK
+      - name: Download bootstraps and build universal APK
         working-directory: ${{ steps.root.outputs.dir }}
         env:
           TERMUX_PACKAGE_VARIANT: apt-android-7
@@ -92,7 +98,9 @@ jobs:
       - name: Verify APK signature and stage artifact
         working-directory: ${{ steps.root.outputs.dir }}
         run: |
-          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$SDK_ROOT/build-tools/36.0.0/apksigner"
+          [ -x "$APKSIGNER" ] || APKSIGNER=$(find "$SDK_ROOT/build-tools" -name apksigner | head -n 1)
           mkdir -p "$RUNNER_TEMP/arian-apks"
           APK_COUNT=0
           for apk in app/build/outputs/apk/release/*.apk; do
@@ -112,7 +120,7 @@ jobs:
             ls -lh "$RUNNER_TEMP/arian-apks/ARIAN-TERMINAL-v1.0.0-universal.apk"
             if [ "$SIGNING_MODE" = "auto-testkey" ]; then
               echo ""
-              echo "> Signed with the included fallback key because \`KEYSTORE_BASE64\`, \`KEYSTORE_PASSWORD\`, \`KEY_ALIAS\`, and \`KEY_PASSWORD\` repository secrets are not set yet. The APK is ready to install right away. Add those 4 secrets in **Settings -> Secrets and variables -> Actions** whenever you want permanent release signing."
+              echo "> Signed with the included fallback key because \`KEYSTORE_BASE64\`, \`KEYSTORE_PASSWORD\`, \`KEY_ALIAS\`, and \`KEY_PASSWORD\` secrets are not set yet. The APK is ready to install right away."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
