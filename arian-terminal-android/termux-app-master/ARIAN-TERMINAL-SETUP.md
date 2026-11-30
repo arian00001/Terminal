@@ -2,7 +2,14 @@
 
 This repository is an ARIAN-branded fork of Termux. It preserves the upstream GPL-3.0 license and source notices.
 
-## GitHub Actions secrets
+## Build (Automatic GitHub Actions APK)
+
+Extract the downloaded source `.zip` directly into your GitHub repository root (so `.github/workflows/arian-terminal-release.yml` is at the top level) and push to GitHub, or click **Actions → ARIAN TERMINAL - Auto APK Build → Run workflow**.
+
+- **Zero-config auto build**: Even without configuring any GitHub secrets, the workflow automatically compiles a clean, installable universal APK (`ARIAN-TERMINAL-v1.0.0-universal.apk`) using the included fallback key and uploads it under **Artifacts → ARIAN-TERMINAL-APK**.
+- **Permanent release signing (optional, recommended for app updates)**: Add the 4 secrets below under **Settings → Secrets and variables → Actions → Repository secrets** so every build is signed with your persistent key. Push a `v*` tag to publish a GitHub Release as well.
+
+## GitHub Actions secrets (optional for permanent updates)
 
 Add these under **Settings → Secrets and variables → Actions → Repository secrets**:
 
@@ -11,18 +18,14 @@ Add these under **Settings → Secrets and variables → Actions → Repository 
 - `KEY_ALIAS`: key alias
 - `KEY_PASSWORD`: key password
 
-Generate a signing key locally with:
+Generate a signing key locally (or export the pre-generated key from the ARIAN Android tab):
 
 ```sh
 keytool -genkeypair -v -keystore arian-release.jks -alias arian -keyalg RSA -keysize 2048 -validity 10000
 base64 -w 0 arian-release.jks > keystore-base64.txt
 ```
 
-Copy the contents of `keystore-base64.txt` into `KEYSTORE_BASE64`. Never commit the JKS file, its Base64, or passwords. Keep at least two offline backups of the JKS and passwords; updates must use the same signing key.
-
-## Build
-
-Push to `main`/`master`, or open **Actions → ARIAN TERMINAL - Signed APK → Run workflow**. Download `ARIAN-TERMINAL-signed-APK` from the completed run's Artifacts section. Push a `v*` tag to publish a GitHub Release as well.
+Copy the contents of `keystore-base64.txt` into `KEYSTORE_BASE64`. Never commit the `.jks` file, its Base64, or passwords. Keep at least two offline backups of the JKS and passwords; in-place updates must use the same signing key.
 
 ## Important bootstrap/package identity note
 

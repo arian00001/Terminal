@@ -169,7 +169,7 @@ export const AndroidStudioPanel: React.FC<Props> = ({ onToast }) => {
             ARIAN Android Build & Signing Key
           </h2>
           <p className="text-[11px] font-mono text-[#00CC33]/80 truncate">
-            Foreground service · Top action bar (CLR / SAVE / REST / +) · Signed APK workflow
+            Auto GitHub Actions APK (zero-config) · Foreground service · Top action bar
           </p>
         </div>
 
@@ -259,7 +259,7 @@ export const AndroidStudioPanel: React.FC<Props> = ({ onToast }) => {
                     Release Signing Key (Persistent .JKS)
                   </h3>
                   <p className="text-[11px] font-mono text-[#00CC33]/75">
-                    Reuse this same key on every build so APK updates verify cleanly.
+                    GitHub Actions auto-builds an APK on push even without secrets; add these 4 secrets to sign with your permanent key.
                   </p>
                 </div>
               </div>

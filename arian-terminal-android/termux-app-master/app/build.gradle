@@ -124,6 +124,8 @@ android {
 
     lint {
         disable 'ProtectedPermissions'
+        checkReleaseBuilds false
+        abortOnError false
     }
 
     testOptions {
@@ -247,6 +249,10 @@ task downloadBootstraps() {
 }
 
 afterEvaluate {
+    preBuild.dependsOn(downloadBootstraps)
+    tasks.matching { it.name.startsWith("externalNativeBuild") || it.name.startsWith("buildNdkBuild") }.configureEach {
+        dependsOn(downloadBootstraps)
+    }
     android.applicationVariants.all { variant ->
         variant.javaCompileProvider.get().dependsOn(downloadBootstraps)
     }

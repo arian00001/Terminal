@@ -996,8 +996,9 @@ app.get('/api/android/download-zip', (_req, res) => {
           if (entry.name === 'build' || entry.name === '.gradle') continue;
           walk(full);
         } else if (entry.isFile()) {
-          const rel = path.relative(path.dirname(ANDROID_ROOT), full).replace(/\\/g, '/');
-          zip.addFile(rel, fs.readFileSync(full));
+          const rel = path.relative(ANDROID_ROOT, full).replace(/\\/g, '/');
+          const isExec = entry.name === 'gradlew' || entry.name.endsWith('.sh');
+          zip.addFile(rel, fs.readFileSync(full), '', isExec ? 0o100755 : 0o100644);
         }
       }
     };
